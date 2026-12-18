@@ -158,11 +158,11 @@ test('uses one scrollable column for the compact phone menu', async ({ page }, t
 test('keeps institution-logo role and publication controls usable by touch', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'desktop-chromium', 'This is phone-specific coverage.')
   const treasuryDetails = page.locator('#role-treasury .role-more')
-  await expect(page.locator('.role-more')).toHaveCount(6)
+  await expect(page.locator('.role-more')).toHaveCount(7)
   await expect(treasuryDetails).not.toHaveAttribute('open', '')
   await treasuryDetails.locator('summary').click()
   await expect(treasuryDetails).toHaveAttribute('open', '')
-  await expect(treasuryDetails).toContainText('interface requirements')
+  await expect(treasuryDetails).toContainText('product interface')
 
   await page.locator('#tab-hntb').evaluate(element => element.scrollIntoView({ block: 'center' }))
   await page.locator('#tab-hntb').click()
@@ -211,7 +211,7 @@ test('shows every experience position in a vertical mobile list and reveals the 
       return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom }
     })
   }))
-  expect(tabs).toHaveLength(6)
+  expect(tabs).toHaveLength(7)
   for (const bounds of tabs) {
     expect(bounds.left).toBeGreaterThanOrEqual(0)
     expect(bounds.right).toBeLessThanOrEqual(viewportWidth)
