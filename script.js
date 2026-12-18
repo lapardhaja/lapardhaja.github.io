@@ -4,6 +4,8 @@ const compactNavigation = window.matchMedia('(max-width: 900px)')
 const inlineDetailLayout = window.matchMedia('(max-width: 620px)')
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const panelAnimations = new WeakMap()
+// Everything outside the header; made inert while the full-screen menu is open so focus cannot move behind it.
+const pageBehindMenu = document.querySelectorAll('.skip-link, .wordmark, main, .site-footer')
 
 const animatePanel = panel => {
   if (prefersReducedMotion.matches || typeof panel.animate !== 'function') return
@@ -25,6 +27,7 @@ const setMenuOpen = open => {
   const lockPageScroll = isCompact && open
   document.documentElement.classList.toggle('menu-open', lockPageScroll)
   document.body.classList.toggle('menu-open', lockPageScroll)
+  pageBehindMenu.forEach(element => element.toggleAttribute('inert', lockPageScroll))
   if (open && isCompact) menuButton.focus({ preventScroll: true })
 }
 
@@ -135,17 +138,26 @@ if (!prefersReducedMotion.matches && 'IntersectionObserver' in window && revealT
       entry.target.classList.add('is-visible')
       revealObserver.unobserve(entry.target)
     })
-  }, { threshold: .12 })
+  // Trigger on the first visible pixels: a ratio threshold can never be met by a section taller than a short (landscape) viewport.
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' })
   revealTargets.filter(element => !element.closest('#top')).forEach(element => revealObserver.observe(element))
 } else {
   revealTargets.forEach(element => element.classList.add('is-visible'))
 }
 
 const navLinks = [...document.querySelectorAll('.site-nav a')]
-const sections = navLinks.map(link => document.querySelector(link.hash)).filter(Boolean)
-const navigationObserver = new IntersectionObserver(entries => {
-  const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-  if (!visible) return
-  navLinks.forEach(link => link.setAttribute('aria-current', String(link.hash === `#${visible.target.id}`)))
-}, { rootMargin: '-30% 0px -60% 0px', threshold: .01 })
-sections.forEach(section => navigationObserver.observe(section))
+// The hero (#top) is observed too: it has no nav link, so reaching it clears the highlight.
+// Sections with data-nav (licenses, recognitions) have no link of their own and highlight the named one instead.
+const sections = [document.querySelector('#top'), ...navLinks.map(link => document.querySelector(link.hash)), ...document.querySelectorAll('main > section[data-nav]')].filter(Boolean)
+if ('IntersectionObserver' in window) {
+  const navigationObserver = new IntersectionObserver(entries => {
+    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+    if (!visible) return
+    const destination = `#${visible.target.dataset.nav ?? visible.target.id}`
+    navLinks.forEach(link => {
+      if (link.hash === destination) link.setAttribute('aria-current', 'true')
+      else link.removeAttribute('aria-current')
+    })
+  }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 })
+  sections.forEach(section => navigationObserver.observe(section))
+}

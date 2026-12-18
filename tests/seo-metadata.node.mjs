@@ -8,18 +8,18 @@ const sitemap = await readFile(new URL('sitemap.xml', root), 'utf8')
 const metaContent = name => html.match(new RegExp(`<meta[^>]+name="${name}"[^>]+content="([^"]+)"`, 'i'))?.[1]
 
 test('publishes concise, indexable portfolio metadata', () => {
-  assert.match(html, /<title>Servet Lapardhaja, Ph\.D\., P\.E\. \| AI Engineer at U\.S\. Treasury<\/title>/)
-  assert.equal(metaContent('description'), 'AI Engineer at the U.S. Department of the Treasury, UC Berkeley Ph.D., licensed Professional Engineer (P.E.) in New Jersey, and transportation researcher.')
+  assert.match(html, /<title>Servet Lapardhaja, Ph\.D\., P\.E\. \| Lead AI Engineer at U\.S\. Treasury<\/title>/)
+  assert.equal(metaContent('description'), 'Lead AI Engineer at the U.S. Treasury, licensed Professional Engineer, UC Berkeley Ph.D., and applied AI and transportation researcher.')
   assert.equal(metaContent('robots'), 'index, follow, max-image-preview:large')
   assert.equal(metaContent('referrer'), 'strict-origin-when-cross-origin')
   assert.match(html, /<link rel="canonical" href="https:\/\/lapardhaja\.com\/">/)
   assert.match(sitemap, /<loc>https:\/\/lapardhaja\.com\/<\/loc>/)
-  assert.match(sitemap, /<lastmod>2026-09-03<\/lastmod>/)
+  assert.match(sitemap, /<lastmod>2026-12-17<\/lastmod>/)
   assert.match(html, /<meta property="og:image" content="https:\/\/lapardhaja\.com\/images\/og-portrait\.jpg">/)
   assert.match(html, /<meta property="og:image:width" content="1200">/)
   assert.match(html, /<meta property="og:image:height" content="1200">/)
   assert.match(html, /<meta property="og:image:alt" content="Portrait of Servet Lapardhaja, Ph\.D\., P\.E\.">/)
-  assert.match(html, /<meta property="og:title" content="Servet Lapardhaja, Ph\.D\., P\.E\. \| AI Engineer at the U\.S\. Treasury">/)
+  assert.match(html, /<meta property="og:title" content="Servet Lapardhaja, Ph\.D\., P\.E\. \| Lead AI Engineer at the U\.S\. Treasury">/)
   assert.match(html, /<meta name="twitter:image" content="https:\/\/lapardhaja\.com\/images\/og-portrait\.jpg">/)
   assert.match(html, /<meta name="twitter:image:alt" content="Portrait of Servet Lapardhaja, Ph\.D\., P\.E\.">/)
   assert.equal((html.match(/<link rel="me"/g) ?? []).length, 2)
@@ -30,7 +30,7 @@ test('uses profile structured data and the official New Jersey credential', () =
   assert.ok(jsonLd, 'Expected a JSON-LD script')
   const person = JSON.parse(jsonLd)
   assert.equal(person['@type'], 'Person')
-  assert.equal(person.jobTitle, 'AI Engineer')
+  assert.equal(person.jobTitle, 'Lead AI Engineer')
   assert.equal(person.worksFor.name, 'U.S. Department of the Treasury')
   assert.equal(person.hasCredential.identifier, '24GE06379100')
   assert.equal(person.hasCredential.credentialCategory, 'Professional Engineer')
@@ -39,25 +39,26 @@ test('uses profile structured data and the official New Jersey credential', () =
   assert.equal(person.image.width, 1200)
   assert.equal(person.image.height, 1200)
   assert.match(html, /"@type":"ProfilePage"/)
-  assert.match(html, /"dateModified":"2026-09-03"/)
+  assert.match(html, /"dateModified":"2026-12-17"/)
   assert.match(html, /"primaryImageOfPage":\{"@type":"ImageObject","url":"https:\/\/lapardhaja\.com\/images\/og-portrait\.jpg"/)
 })
 
 test('provides the requested long-scroll destinations and a one-line desktop headline', () => {
   const navigation = html.match(/<nav id="site-nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
   const destinations = [...navigation.matchAll(/href="#([^"]+)"/g)].map(([, destination]) => destination)
-  assert.deepEqual(destinations, ['about', 'experience', 'education', 'licenses', 'projects', 'skills', 'publications', 'recognitions', 'contact'])
+  assert.deepEqual(destinations, ['about', 'experience', 'education', 'projects', 'skills', 'publications', 'contact'])
+  for (const grouped of ['licenses', 'recognitions']) assert.match(html, new RegExp(`<section id="${grouped}"[^>]*data-nav="education"`))
   for (const destination of ['top', ...destinations]) assert.match(html, new RegExp(`<section id="${destination}"`))
   assert.match(html, /<h1 id="home-title">Servet Lapardhaja, Ph\.D\., P\.E\.<\/h1>/)
   assert.match(html, /<h2 id="about-title">About<\/h2>/)
-  assert.match(html, /<h2 id="about-title">About<\/h2><\/div>\s*<p class="lead">I’m an AI Engineer at the U\.S\. Department of the Treasury and a licensed Professional Engineer \(P\.E\.\) in New Jersey\.<\/p>/)
+  assert.match(html, /<h2 id="about-title">About<\/h2><\/div>\s*<p class="lead">I’m a Lead AI Engineer at the U\.S\. Department of the Treasury, [^<]*I’m also a licensed Professional Engineer \(P\.E\.\) in New Jersey\.<\/p>/)
   assert.doesNotMatch(html, /about-statement|about-connector/)
   for (const section of ['experience', 'education', 'licenses', 'projects', 'skills', 'publications', 'recognitions', 'contact']) {
     assert.match(html, new RegExp(`<h2 id="${section}-title">`))
   }
   assert.doesNotMatch(html, /(?:0[1-9]|10) \/(?:\s|<)/)
   assert.doesNotMatch(html, /Choose a role to see the focus, tools, and contribution behind it\./)
-  assert.match(html, /class="employer-copy"><span>Currently at<\/span><strong>U\.S\. Department of the Treasury<\/strong><small>AI Engineer<\/small>/)
+  assert.match(html, /class="employer-copy"><span>Currently at<\/span><strong>U\.S\. Department of the Treasury<\/strong><small>Lead AI Engineer<\/small>/)
   assert.equal((html.match(/Taught graduate and undergraduate courses such as Intelligent Transportation Systems, Highway Traffic Operations, Transportation Systems Engineering, and Transportation Facilities\./g) ?? []).length, 1)
   const contact = html.match(/<section id="contact"[\s\S]*?<\/section>/)?.[0] ?? ''
   assert.match(contact, /Professional inquiries/)
@@ -98,19 +99,19 @@ test('uses institution logos, natural positioning, degree details, and linked cr
   assert.doesNotMatch(html, /Public-service engineer/)
   assert.doesNotMatch(html, /My practice|Research deeply|Every system should make/)
   const about = html.match(/<section id="about"[\s\S]*?<\/section>/)?.[0] ?? ''
-  for (const detail of ['financial management', 'avoidable costs', 'legacy systems', 'service for taxpayers', 'transportation engineering and research', 'Ph.D. and an M.S. in Civil and Environmental Engineering from UC Berkeley', 'National Technical University of Athens', 'M.S. in Analytics at Georgia Tech']) {
+  for (const detail of ['financial management', 'stakeholder coordination', 'careful validation', 'transportation engineering and research', 'Ph.D. and an M.S. in Civil and Environmental Engineering from UC Berkeley', 'National Technical University of Athens', 'M.S. in Analytics at Georgia Tech']) {
     assert.ok(about.includes(detail), `Expected About detail: ${detail}`)
   }
 })
 
 test('keeps every role concise by default with optional supporting detail', () => {
   const experience = html.match(/<section id="experience"[\s\S]*?<\/section>/)?.[0] ?? ''
-  assert.equal((experience.match(/class="role-more"/g) ?? []).length, 6)
+  assert.equal((experience.match(/class="role-more"/g) ?? []).length, 7)
   assert.match(experience, /Led traffic modeling and engineering-automation work/)
   assert.match(experience, /dynamic traffic assignment and automated OD-matrix estimation/)
-  assert.match(experience, /Build responsive, accessible data experiences with React, Next\.js, and TypeScript/)
-  assert.match(experience, /Lead development and coordinate delivery across product, data, and engineering workstreams/)
-  for (const detail of ['PostgreSQL', 'Playwright', '95%\+', 'three intersections near MetLife Stadium', 'Antioch, Pleasanton, and Moraga', '80% increase in network-wide vehicle hours traveled', '±0\.04 pixels']) {
+  assert.match(experience, /Contribute across React, Next\.js, TypeScript, Rust APIs, and PostgreSQL/)
+  assert.match(experience, /Set team priorities and coordinate delivery with finance stakeholders and Treasury leadership/)
+  for (const detail of ['PostgreSQL', 'Rust APIs', '95%\+', 'three intersections near MetLife Stadium', 'Antioch, Pleasanton, and Moraga', '80% increase in network-wide vehicle hours traveled', '±0\.04 pixels']) {
     assert.match(experience, new RegExp(detail))
   }
   assert.doesNotMatch(experience, /<details class="role-more" open/)

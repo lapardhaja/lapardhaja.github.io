@@ -13,7 +13,7 @@ Personal portfolio for Dr. Servet Lapardhaja, an AI and transportation engineer 
 
 ## Stack
 
-The page content remains semantic HTML and is delivered as a static site. Vite bundles the site JavaScript and the React-powered portfolio map; the tagged GitHub Pages workflow builds those files before publishing them.
+The page is semantic HTML, one stylesheet, and one small plain-JavaScript file, delivered as a static site with no framework. Vite bundles and fingerprints the files; the tagged GitHub Pages workflow builds them before publishing.
 
 ## Run locally
 
